@@ -39,6 +39,12 @@ python check_submission_zip.py dist/stacked_v4.zip   # script of the official ba
    (`cell03.py`, `cell04.py` build item texts and embeddings; `cell04.py` needs a GPU).
 3. `cell14.py` writes the trees (`stack_model14.json`, copied as `stack_model.json` in the submission). Each script prints its result tables and saves a `results_cellNN.csv`. Seeds are fixed.
 
+## Corrections and known limitations
+- During review, a slicing error was found in `cell13.py` and `cell14.py`: when a pair had fewer than 40 evaluation items, the slice of evaluation rows could run into the next pair. It is fixed (the slice is now bounded by the start of the next pair) and the scripts print how many eligible pairs are concerned (6 of 13,238). The result tables in `results/` were regenerated; no entry of the ALC table moved by more than 0.0001. The trees in `submissions/v4_stacked/stack_model.json` (Codabench ID 1019684) come from the run before the correction and were not changed.
+- `submissions/v4_stacked/model.py` caches its fit under the key `(benchmark, len(labeled))`. If an evaluator calls the model for several target subjects with label lists of the same length but different content, a fit built for one list could be reused for another. The submitted file was left as it is.
+- The dataset revision and the package versions are not pinned. The data were downloaded in October 2026 and no commit hash was recorded.
+- The evidence for the second stage comes from our own simulator and from noisy feedback scores, not from the real evaluation.
+
 ## Training data and disclosures
 Only the public `measurement-db` was used. `intfloat/multilingual-e5-small` was used only in the
 text-embedding experiments, never in the submission. Code written with the help of an LLM coding

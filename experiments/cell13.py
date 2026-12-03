@@ -87,6 +87,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from scipy.special import logit
 
 EV_ROWS = int(os.environ.get("EV_ROWS", 40))      # items d'evaluation par paire utilises pour entrainer/evaluer
+print(f"{int((n_eval[elig] < EV_ROWS).sum())} paires eligibles sur {len(elig)} ont moins de {EV_ROWS} items d'evaluation")
 S_GRID = [10, 30, 100, 10 ** 6]
 FEATS = ["eta", "eta_s", "dj", "cov", "nj", "var_a", "var_d", "b_own", "own_logit", "S", "base_logit",
          "tau_a", "tau_d", "item_rate_logit", "mean_labels"]
@@ -125,7 +126,7 @@ for k, f in enumerate(folders_el):
         T = len(vis)
         rows_l, evs_l = [], []
         for t, p in enumerate(vis):
-            r = ev_order[ev_start[p]:ev_start[p] + EV_ROWS]
+            r = ev_order[ev_start[p]:min(ev_start[p] + EV_ROWS, ev_start[p + 1])]
             rows_l.append(r); evs_l.append(np.full(len(r), t))
         rows, evs = np.concatenate(rows_l), np.concatenate(evs_l)
         evj, evy = ev_item[rows], ev_y[rows]
